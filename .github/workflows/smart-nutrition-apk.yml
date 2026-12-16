@@ -49,10 +49,11 @@ jobs:
           ls -la out
       - name: Inspect APK (package, version, permissions, signature)
         run: |
+          set -o pipefail
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           APK=$(ls out/*.apk)
           "$BT/aapt2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label|native-code|uses-permission)"
-          "$BT/apksigner" verify --print-certs "$APK" | head -5
+          "$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1 | grep -E "^(Verifies|Verified using|Signer #1 certificate DN|Number of signers)"
       - name: Enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
