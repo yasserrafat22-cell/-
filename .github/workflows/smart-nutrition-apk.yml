@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/**"]
-    paths: ["smart-nutrition/**", ".github/workflows/smart-nutrition-apk.yml"]
+    paths: ["smart-nutrition/**", ".github/workflows/smart-nutrition-apk.yml", ".github/scripts/smart-nutrition-smoke.sh"]
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
   apk:
     name: Build test APK
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: smart-nutrition
@@ -41,12 +41,38 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Gradle assembleRelease
         working-directory: smart-nutrition/android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
       - name: Rename APK
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk "out/smart-nutrition-1.0.0-${GITHUB_SHA::7}.apk"
           ls -la out
+      - name: Inspect APK (package, version, permissions, signature)
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=$(ls out/*.apk)
+          "$BT/aapt2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label|native-code|uses-permission)"
+          "$BT/apksigner" verify --print-certs "$APK" | head -5
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Smoke test on Android emulator (install, launch, crash check)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: smart-nutrition
+          script: bash ../.github/scripts/smart-nutrition-smoke.sh "$(ls out/*.apk)" smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smart-nutrition-smoke-test
+          path: smart-nutrition/smoke/
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: smart-nutrition-apk

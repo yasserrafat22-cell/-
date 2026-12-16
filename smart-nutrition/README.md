@@ -40,27 +40,52 @@ npm start              # تشغيل خادم Expo ثم امسح رمز QR بتط
 
 > التذكيرات تستخدم إشعارات محلية فقط (لا إشعارات Push). للتجربة الأقرب للنسخة النهائية استخدم بناء `preview` أدناه.
 
-## 3. بناء ملفات التثبيت (EAS Build)
+## 3. بناء ملفات التثبيت
 
-```bash
-npm i -g eas-cli         # أو استخدم npx eas-cli@latest
-eas login
-eas init                 # يربط المشروع بحسابك ويضيف projectId إلى app.json (مرة واحدة)
+### أ) ملف APK تجريبي تلقائي من GitHub (بدون حساب Expo)
+كل دفع إلى فرع `claude/**` يغيّر مجلد `smart-nutrition` يشغّل سير العمل
+`.github/workflows/smart-nutrition-apk.yml`، والذي يبني APK بـ Gradle ويرفعه كمرفق (Artifact) لمدة 30 يومًا.
+يمكن تشغيله يدويًا أيضًا: GitHub ← Actions ← Smart Nutrition APK ← Run workflow.
+- التنزيل: افتح التشغيل الناجح ← قسم **Artifacts** ← `smart-nutrition-apk` (ملف zip بداخله الـ APK).
+- موقّع بمفتاح التصحيح (debug keystore) الخاص بـ React Native: **للتجربة فقط** وليس للنشر على Google Play.
+- يدعم معالجات arm64-v8a و armeabi-v7a (كل الهواتف الحقيقية تقريبًا) و x86_64 (المحاكيات).
+- قبل رفع الملف يثبّته سير العمل على محاكي Android 14 ويشغّله ويتحقق من عدم حدوث انهيار، ويحفظ لقطة شاشة في المرفق `smart-nutrition-smoke-test`.
+- لأن التوقيع يختلف، احذف هذه النسخة قبل تثبيت نسخة EAS (والعكس).
 
-# APK للتثبيت المباشر والتجربة
-eas build -p android --profile preview
+### ب) البناء الرسمي عبر EAS (حسابك في Expo)
+1. أنشئ حسابًا مجانيًا على https://expo.dev/signup
+2. على حاسوبك (Windows/macOS/Linux) ثبّت Node.js 22 LTS و Git، ثم:
+   ```bash
+   git clone https://github.com/yasserrafat22-cell/-.git smart-nutrition-repo
+   cd smart-nutrition-repo
+   git checkout claude/dazzling-archimedes-qyqklx
+   cd smart-nutrition
+   npm ci
+   npx eas-cli@latest login          # البريد/اسم المستخدم وكلمة المرور
+   npx eas-cli@latest whoami         # للتأكد من تسجيل الدخول
+   npx eas-cli@latest init           # يجيب "Yes" لإنشاء المشروع؛ يضيف owner و extra.eas.projectId إلى app.json
+   git add app.json && git commit -m "Link EAS project"   # اختياري لكنه مستحسن
+   ```
+3. ابنِ ملف APK:
+   ```bash
+   npx eas-cli@latest build -p android --profile preview
+   ```
+   - عند السؤال **Generate a new Android Keystore?** اختر **Yes**؛ تحفظه EAS في حسابك وتستخدمه في كل النسخ اللاحقة
+     (لا تحذفه: التحديثات اللاحقة يجب أن تُوقَّع بالمفتاح نفسه).
+   - مدة البناء عادة 10–20 دقيقة، وقد تنتظر في طابور الخطة المجانية.
+4. عند الانتهاء يظهر في الطرفية رابط البناء ورمز QR، ويظهر أيضًا في
+   https://expo.dev ← مشروعك ← Builds. زر **Install** أو **Download** يعطي ملف APK.
 
-# AAB للنشر على Google Play
-eas build -p android --profile production
+ملفات التعريف في `eas.json`:
+- `preview` ← APK بتوزيع داخلي (للتجربة).
+- `production` ← AAB لـ Google Play، وبناء App Store لـ iOS:
+  `npx eas-cli@latest build -p android --profile production` / `npx eas-cli@latest build -p ios --profile production`.
 
-# iOS (يتطلب حساب Apple Developer مدفوعًا)
-eas build -p ios --profile production
-eas submit -p ios        # الرفع إلى App Store Connect / TestFlight
-```
-
-ملفات التعريف موجودة في `eas.json`:
-- `preview` ← APK بتوزيع داخلي.
-- `production` ← AAB لـ Android، وبناء App Store لـ iOS.
+### ج) تثبيت APK على الهاتف
+1. افتح الرابط من الهاتف نفسه (أو انقل الملف إليه).
+2. عند التحذير اسمح للمتصفح/مدير الملفات بـ **تثبيت التطبيقات غير المعروفة** (الإعدادات ← الأمان/التطبيقات).
+3. إذا ظهر Google Play Protect اختر **التثبيت على أي حال** (طبيعي لتطبيق غير منشور في المتجر).
+4. للتحديث بنسخة أحدث موقّعة بالمفتاح نفسه ثبّتها فوق القديمة؛ تبقى بياناتك محفوظة.
 
 بديل محلي بدون EAS (يتطلب Android SDK / Xcode على جهازك):
 ```bash
@@ -69,7 +94,8 @@ npx expo run:android --variant release     # Android
 npx expo run:ios --configuration Release   # iOS على macOS
 ```
 
-معرّفات الحزمة: `com.smartnutrition.app` (Android و iOS). غيّرها في `app.json` قبل النشر إن لزم.
+معرّفات الحزمة: `com.smartnutrition.app` (Android و iOS). غيّرها في `app.json` قبل النشر في المتجر إن لزم
+(لا يمكن تغييرها بعد أول نشر على Google Play).
 
 ## 4. بنية المشروع
 
