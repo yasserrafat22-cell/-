@@ -1,0 +1,31 @@
+name: Smart Nutrition
+
+on:
+  push:
+    paths: ["smart-nutrition/**", ".github/workflows/smart-nutrition.yml"]
+  pull_request:
+    paths: ["smart-nutrition/**", ".github/workflows/smart-nutrition.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck, tests and native bundles
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: smart-nutrition
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: smart-nutrition/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test -- --ci
+      - name: Export Android and iOS JS bundles
+        run: npx expo export --platform android --platform ios --output-dir /tmp/sn-dist

@@ -79,7 +79,8 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#2F9BFF"
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "extra": {
       "router": {}

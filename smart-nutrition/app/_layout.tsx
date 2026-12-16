@@ -7,6 +7,7 @@ import {
 } from '@expo-google-fonts/cairo';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import * as SystemUI from 'expo-system-ui';
 import React, { useEffect } from 'react';
 import { I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -26,6 +27,9 @@ function Navigator() {
     if (done) SplashScreen.hideAsync().catch(() => undefined);
   }, [done]);
   const bg = state.settings.theme === 'light' ? lightPalette.background : darkPalette.background;
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(bg).catch(() => undefined);
+  }, [bg]);
   if (!done) return <View style={{ flex: 1, backgroundColor: darkPalette.background }} />;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: bg }, animation: 'fade_from_bottom' }}>
