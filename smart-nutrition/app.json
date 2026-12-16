@@ -1,22 +1,51 @@
 {
   "expo": {
-    "name": "smart-nutrition",
+    "name": "Smart Nutrition",
     "slug": "smart-nutrition",
+    "scheme": "smartnutrition",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#071426",
+    "primaryColor": "#2F9BFF",
+    "description": "Smart Nutrition — offline calculator for daily energy, macronutrient, fiber and water needs based on validated equations.",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.smartnutrition.app",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": [
+          "ar",
+          "en"
+        ]
+      }
     },
     "android": {
+      "package": "com.smartnutrition.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#071426",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -25,9 +54,35 @@
       "expo-router",
       "expo-sharing",
       "expo-font",
-      "expo-splash-screen",
-      "expo-localization",
-      "@react-native-community/datetimepicker"
-    ]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#071426",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#071426"
+          }
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#2F9BFF"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {}
+    }
   }
 }

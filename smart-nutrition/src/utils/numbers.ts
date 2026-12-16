@@ -64,3 +64,8 @@ export const kgToLb = (kg: number) => kg / KG_PER_LB;
 export const lbToKg = (lb: number) => lb * KG_PER_LB;
 export const cmToIn = (cm: number) => cm / CM_PER_IN;
 export const inToCm = (inch: number) => inch * CM_PER_IN;
+
+/** Wrap text in a Unicode LEFT-TO-RIGHT ISOLATE (U+2066 … U+2069) so ranges keep their order inside RTL text. */
+export function ltrIsolate(s: string): string {
+  return `\u2066${s}\u2069`;
+}
